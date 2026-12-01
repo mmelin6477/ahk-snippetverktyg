@@ -3849,7 +3849,7 @@ TabMenuNewSharedClicked(*) {
 
     for _, t in SnipTabs {
         if (StrCompare(t.Title, name, false) = 0) {
-            ShowMsg("Det finns redan en flik som heter """ name """.", "Ny delad flik", "Icon!")
+            ShowMsg("Det finns redan en flik som heter `" name `".", "Ny delad flik", "Icon!")
             return
         }
     }
