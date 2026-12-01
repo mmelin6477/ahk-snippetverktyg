@@ -8,6 +8,10 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 ### Ändrat
 - Standardflikarna i scriptet (reserv när `Snippets\tabs.txt` saknas) är utbytta mot generiska exempelflikar **Tabb1–Tabb4**; inga riktiga fliknamn eller sökvägar finns längre i koden.
 
+### Lagt till
+- **Högerklicksmeny på flikar**: *Välj mapp för fliken...* pekar om valfri flik till en egen mapp (lokal eller nätverk) och *Ny delad flik...* skapar en ny flik som pekar på `mapp\Namn.txt` — enkel hantering av flera delade snippets-mappar. Standardfliken *Delat* pekar nu på `Snippets\Delat.txt` tills du väljer egen mapp. Allting sparas i `Snippets\tabs.txt`.
+- **Release-fix**: betataggar skapar nu prerelease-korrekta releases (arbetsflödet misslyckades tidigare när `--latest` kombinerades med `--prerelease`).
+
 ## [1.1.0-beta1] - 2026-12-01
 
 ### Ändrat (BETA)

@@ -26,12 +26,15 @@ global AutotypeCharDelay := 40
 global SnipTabs := []
 
 ; Standardflikar som skrivs till Snippets\tabs.txt när filen saknas.
-; Endast en engångsmall – ändra flikar i snippet-redigeraren eller i tabs.txt.
+; Endast en engångsmall – ändra flikar i snippet-redigeraren eller via
+; högerklick på fliken (Välj mapp.../Ny delad flik...). "Delat" ligger som
+; standard i Snippets-mappen tills du väljer en egen mapp för den.
 global DefaultTabs := [
     {Title: "Tabb1", File: "Tabb1.txt"},
     {Title: "Tabb2", File: "Tabb2.txt"},
     {Title: "Tabb3", File: "Tabb3.txt"},
-    {Title: "Tabb4", File: "Tabb4.txt"}
+    {Title: "Tabb4", File: "Tabb4.txt"},
+    {Title: "Delat", File: "Delat.txt"}
 ]
 
 global ScriptEditor := "notepad.exe"
@@ -3799,7 +3802,10 @@ ShowTabContextMenu(tabIdx) {
     m.Add()
     m.Add("Redigera snippetfil som text", TabMenuEditSnippetFileClicked)
     m.Add("Öppna snippetmappen", TabMenuOpenFolderClicked)
+    m.Add("Välj mapp för fliken...", TabMenuPickFolderClicked)
     m.Add("Ladda om snippets", TabMenuReloadClicked)
+    m.Add()
+    m.Add("Ny delad flik...", TabMenuNewSharedClicked)
 
     gTabContextMenu := m
 
@@ -3818,6 +3824,85 @@ TabMenuOpenFolderClicked(*) {
 TabMenuEditTabsClicked(*) {
     global gContextTabIdx
     ShowSnippetEditor(gContextTabIdx)
+}
+
+TabMenuPickFolderClicked(*) {
+    global gContextTabIdx
+
+    chosen := DirSelect("Välj mapp där fliken ska ligga:", 3)
+    if (chosen = "")
+        return
+
+    PointTabToFolder(gContextTabIdx, chosen)
+}
+
+TabMenuNewSharedClicked(*) {
+    global SnipTabs
+
+    ib := InputBox("Namn på den nya delade fliken:", "Ny delad flik", "w400 h130")
+    if (ib.Result != "OK")
+        return
+
+    name := Trim(ib.Value)
+    if (name = "")
+        return
+
+    for _, t in SnipTabs {
+        if (StrCompare(t.Title, name, false) = 0) {
+            ShowMsg("Det finns redan en flik som heter """ name """.", "Ny delad flik", "Icon!")
+            return
+        }
+    }
+
+    chosen := DirSelect("Välj mapp där den delade fliken ska ligga:", 3)
+    if (chosen = "")
+        return
+
+    SnipTabs.Push({Title: name, File: "", Items: []})
+    PointTabToFolder(SnipTabs.Length, chosen)
+}
+
+; Pekar om en flik till valfri mapp: snippetfilen får flikens namn
+; (t.ex. \\server\delat\Delat.txt) och skapas vid behov.
+PointTabToFolder(tabIdx, folder) {
+    global SnipTabs
+
+    if (tabIdx < 1 || tabIdx > SnipTabs.Length)
+        return false
+
+    folder := RTrim(folder, "\/")
+    if (folder = "")
+        return false
+
+    SnipTabs[tabIdx].File := folder "\" MakeSafeFileName(SnipTabs[tabIdx].Title) ".txt"
+
+    if !SaveTabsConfig(SnipTabs) {
+        ShowMsg("Kunde inte spara Snippets\tabs.txt.", "Fliken", "Icon!")
+        return false
+    }
+
+    EnsureStorage()
+    ApplyTabsChanged()
+    return true
+}
+
+; Laddar om snippets och bygger om huvudfönstret efter flikändring.
+ApplyTabsChanged() {
+    global guiSnip, gSelectedTab
+
+    LoadAllSnips()
+
+    if (gSelectedTab > SnipTabs.Length || gSelectedTab < 1)
+        gSelectedTab := 1
+
+    if IsObject(guiSnip) {
+        if MainGuiVisible() {
+            BuildMainGui(gSelectedTab)
+        } else {
+            DestroyMainGui()
+            SetTimer(PrebuildMainGui, -200)
+        }
+    }
 }
 
 OpenCommandCreatorClicked(*) {

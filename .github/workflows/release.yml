@@ -32,8 +32,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          FLAGS="--latest"
-          case "$TAG" in *beta*) FLAGS="$FLAGS --prerelease";; esac
-          gh release create "$TAG" dist/*.zip dist/*.ahk \
-            --title "AHK Snippetverktyg $TAG" \
-            --generate-notes $FLAGS
+          TITLE="AHK Snippetverktyg $TAG"
+          if [[ "$TAG" == *beta* ]]; then
+            gh release create "$TAG" dist/*.zip dist/*.ahk \
+              --title "$TITLE" --generate-notes --prerelease
+          else
+            gh release create "$TAG" dist/*.zip dist/*.ahk \
+              --title "$TITLE" --generate-notes --latest
+          fi
