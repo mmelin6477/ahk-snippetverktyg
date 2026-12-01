@@ -23,9 +23,9 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           mkdir -p dist
-          zip -j "dist/AutoHotkey-${TAG}.zip" \
-            "AutoHotkey.ahk" README.md CHANGELOG.md
-          cp "AutoHotkey.ahk" "dist/AutoHotkey-${TAG}.ahk"
+          zip -j "dist/AutoGui-${TAG}.zip" \
+            "AutoGui.ahk" README.md CHANGELOG.md
+          cp "AutoGui.ahk" "dist/AutoGui-${TAG}.ahk"
 
       - name: Skapa release
         env:

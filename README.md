@@ -34,7 +34,7 @@ Ett AutoHotkey v2-script för snippet-hantering: snippets, urklippshistorik, kö
 ## Kom igång
 
 1. Installera [AutoHotkey v2.0](https://www.autohotkey.com/).
-2. Kör `AutoHotkey.ahk` (dubbelklicka eller via `autohotkey.exe`).
+2. Kör `AutoGui.ahk` (dubbelklicka eller via `autohotkey.exe`).
 3. Tryck **Ctrl+Alt+Space** för att öppna huvudfönstret. Klicka på **?** där för inbyggd hjälp.
 
 Vid första körningen skapas mappen `Snippets\` bredvid skriptet med flikfilerna som listas i `Snippets\tabs.txt`. Scriptet ligger i systemfältet (tray) när fönstret är stängt och fortsätter övervaka urklipp.
@@ -355,7 +355,7 @@ Konstanter och globala deklareras överst (rad 1–160). `SnipDir` pekar alltid 
 ## Fil- och mappstruktur
 
 ```
-AutoHotkey.ahk   <- hela verktyget (skriptet)
+AutoGui.ahk   <- hela verktyget (skriptet)
 Snippets\                       <- skapas vid första körning
   Tabb1.txt ... Tabb4.txt       <- exempelflikar (engångsmall)
   Delat.txt                     <- standardflik för delade snippets
@@ -424,7 +424,7 @@ Delat2|S:\Delade snippets\Delat2.txt
 
 ## Releases och changelog
 
-- [Releases](https://github.com/mmelin6477/ahk-snippetverktyg/releases) innehåller per version: `AutoHotkey-v<version>.zip` (skript + README + changelog) och `AutoHotkey-v<version>.ahk` (skriptet direkt).
+- [Releases](https://github.com/mmelin6477/ahk-snippetverktyg/releases) innehåller per version: `AutoGui-v<version>.zip` (skript + README + changelog) och `AutoGui-v<version>.ahk` (skriptet direkt).
 - [CHANGELOG.md](CHANGELOG.md) dokumenterar ändringar per version (Keep a Changelog-format).
 
 Så här släpper du en ny version:
