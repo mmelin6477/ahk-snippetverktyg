@@ -23,7 +23,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           mkdir -p dist
-          zip -j "dist/AHK-Snippetverktyg-${TAG}.zip" \
+          zip -j "dist/AutoHotkey-${TAG}.zip" \
             "AutoGui_Newgui delat test.ahk" README.md CHANGELOG.md
 
       - name: Skapa release
