@@ -26,16 +26,12 @@ global AutotypeCharDelay := 40
 global SnipTabs := []
 
 ; Standardflikar som skrivs till Snippets\tabs.txt när filen saknas.
+; Endast en engångsmall – ändra flikar i snippet-redigeraren eller i tabs.txt.
 global DefaultTabs := [
-    {Title: "Standard", File: "Snippets.txt"},
-    {Title: "Win", File: "W Kommandon.txt"},
-    {Title: "Lin", File: "L Kommandon.txt"},
-    {Title: "Icinga", File: "Icinga.txt"},
-    {Title: "GUIn", File: "GUI.txt"},
-    {Title: "Patch", File: "Patch.txt"},
-    {Title: "Signaturer", File: "Signaturer.txt"},
-    {Title: "Diskar", File: "Diskar.txt"},
-    {Title: "Delat", File: "S:\Delade snippets\Delat.txt"}
+    {Title: "Tabb1", File: "Tabb1.txt"},
+    {Title: "Tabb2", File: "Tabb2.txt"},
+    {Title: "Tabb3", File: "Tabb3.txt"},
+    {Title: "Tabb4", File: "Tabb4.txt"}
 ]
 
 global ScriptEditor := "notepad.exe"

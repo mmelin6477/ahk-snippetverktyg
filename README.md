@@ -30,7 +30,7 @@ Vid första körning skapas mappen `Snippets\` bredvid skriptet med tomma filer 
 
 ## Funktioner
 
-- **Flikar** – snippet-samlingar i separata textfiler (Standard, Win, Lin, Icinga, GUIn, Patch, Signaturer, Diskar, Delat m.fl.). Fliklistan sparas i `Snippets\tabs.txt` (radformat: `Titel|Fil`), så den överlever uppdateringar och ny nedladdning av scriptet. Filen skapas med standardflikar vid första körningen och ändras enklast i snippet-redigeraren.
+- **Flikar** – snippet-samlingar i separata textfiler. Fliklistan sparas i `Snippets\tabs.txt` (radformat: `Titel|Fil`), så den överlever uppdateringar och ny nedladdning av scriptet. Vid första körningen skapas fyra exempelflikar (Tabb1–Tabb4); flikarna ändras enklast i snippet-redigeraren.
 - **Snippets i markdown-liknande format** – `##` skapar grupper, `###` under-snippets i filerna under `Snippets\`.
 - **Urklippshistorik** – sparar text, bilder och fillistor i `Snippets\clipboard_history\` (behålls 1 dygn enligt standard), pin-ningsbara, med filter: Alla / Text / Bilder / Filer / Annat + filändelser.
 - **Kö** – lägg upp flera snippets i ordning och skicka dem i sekvens; kan rensas efter körning.
@@ -39,19 +39,16 @@ Vid första körning skapas mappen `Snippets\` bredvid skriptet med tomma filer 
 - **Kommando-skapare** (`Ctrl+Alt+J`) – bygga kommandon/snippets med mallar.
 - **Snippet-redigerare** (`Ctrl+Alt+E`) – redigera alla flikars filer strukturerat: lista, grupper, variabler per snippet, sök, spara med säkerhetskopia i `Snippets\backup\`.
 - **Flikhantering** – skapa/döpa om/radera flikar, även på nätverksvägar (t.ex. `S:\` för delade snippets).
-- **Delade snippets** – fliken "Delat" kan peka på en nätverksväg (ställs in i `Snippets\tabs.txt` eller i snippet-redigeraren).
+- **Delade snippets** – valfri flik kan peka på en nätverksväg (ställs in i `Snippets\tabs.txt` eller i snippet-redigeraren).
 - **Fönsterposition** – huvudfönstret, redigeraren och dialoger kommer ihåg sin position (sparas i `Snippets\window.ini`). `Ctrl+Alt+Shift+Space` hämtar hem fönstren till skärmen där musen är.
-- **Scriptet sparar inställningar i sig självt** – flikar (AUTO-TABS) och senaste inställningar (AUTO-SETTINGS) skrivs som block högst upp i .ahk-filen.
+- **Scriptet sparar inställningar i sig självt** – senaste inställningar (AUTO-SETTINGS) skrivs som block högst upp i .ahk-filen; flikarna ligger i `Snippets\tabs.txt`.
 
 ## Fil- och mappstruktur
 
 ```
 AutoGui_Newgui delat test.ahk   <- hela verktyget (skriptet)
 Snippets\                       <- skapas vid första körning
-  Snippets.txt                  <- flik: Standard
-  W Kommandon.txt               <- flik: Win
-  L Kommandon.txt               <- flik: Lin
-  Icinga.txt, GUI.txt, Patch.txt, Signaturer.txt, Diskar.txt
+  Tabb1.txt ... Tabb4.txt       <- exempelflikar, skapas vid första körningen
   tabs.txt                      <- fliklistan (Titel|Fil) - skapas av scriptet, överlever uppdateringar
   globals.txt                   <- globala variabler
   variable_memory.txt           <- variabelminne

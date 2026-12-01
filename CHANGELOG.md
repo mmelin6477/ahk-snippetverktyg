@@ -3,6 +3,11 @@
 Alla anmärkningsvärda ändringar dokumenteras i den här filen.
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och versionerna följer [SemVer](https://semver.org/lang/sv/).
 
+## [Unreleased]
+
+### Ändrat
+- Standardflikarna i scriptet (reserv när `Snippets\tabs.txt` saknas) är utbytta mot generiska exempelflikar **Tabb1–Tabb4**; inga riktiga fliknamn eller sökvägar finns längre i koden.
+
 ## [1.1.0-beta1] - 2026-12-01
 
 ### Ändrat (BETA)
