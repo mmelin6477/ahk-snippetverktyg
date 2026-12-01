@@ -24,8 +24,8 @@ jobs:
         run: |
           mkdir -p dist
           zip -j "dist/AutoHotkey-${TAG}.zip" \
-            "AutoGui_Newgui delat test.ahk" README.md CHANGELOG.md
-          cp "AutoGui_Newgui delat test.ahk" "dist/AutoHotkey-${TAG}.ahk"
+            "AutoHotkey.ahk" README.md CHANGELOG.md
+          cp "AutoHotkey.ahk" "dist/AutoHotkey-${TAG}.ahk"
 
       - name: Skapa release
         env:

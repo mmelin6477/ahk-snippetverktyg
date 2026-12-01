@@ -34,7 +34,7 @@ Ett AutoHotkey v2-script för snippet-hantering: snippets, urklippshistorik, kö
 ## Kom igång
 
 1. Installera [AutoHotkey v2.0](https://www.autohotkey.com/).
-2. Kör `AutoGui_Newgui delat test.ahk` (dubbelklicka eller via `autohotkey.exe`).
+2. Kör `AutoHotkey.ahk` (dubbelklicka eller via `autohotkey.exe`).
 3. Tryck **Ctrl+Alt+Space** för att öppna huvudfönstret. Klicka på **?** där för inbyggd hjälp.
 
 Vid första körningen skapas mappen `Snippets\` bredvid skriptet med flikfilerna som listas i `Snippets\tabs.txt`. Scriptet ligger i systemfältet (tray) när fönstret är stängt och fortsätter övervaka urklipp.
@@ -355,7 +355,7 @@ Konstanter och globala deklareras överst (rad 1–160). `SnipDir` pekar alltid 
 ## Fil- och mappstruktur
 
 ```
-AutoGui_Newgui delat test.ahk   <- hela verktyget (skriptet)
+AutoHotkey.ahk   <- hela verktyget (skriptet)
 Snippets\                       <- skapas vid första körning
   Tabb1.txt ... Tabb4.txt       <- exempelflikar (engångsmall)
   Delat.txt                     <- standardflik för delade snippets
