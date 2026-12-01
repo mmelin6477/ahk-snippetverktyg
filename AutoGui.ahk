@@ -20,22 +20,23 @@ global ClipboardRetentionDays := 1
 global SaveSentSnippetsToHistory := true
 global AutotypeCharDelay := 40
 
-; Flikarna nedan skrivs om av snippet-redigeraren när du sparar (går också att ändra för hand).
-; Rör inte de två markörraderna.
-;>>> AUTO-TABS
-global TabsInScript := true
-global SnipTabs := [
-    {Title: "Standard", File: SnipDir "\Snippets.txt", Items: []},
-    {Title: "Win", File: SnipDir "\W Kommandon.txt", Items: []},
-    {Title: "Lin", File: SnipDir "\L Kommandon.txt", Items: []},
-    {Title: "Icinga", File: SnipDir "\Icinga.txt", Items: []},
-    {Title: "GUIn", File: SnipDir "\GUI.txt", Items: []},
-    {Title: "Patch", File: SnipDir "\Patch.txt", Items: []},
-    {Title: "Signaturer", File: SnipDir "\Signaturer.txt", Items: []},
-    {Title: "Diskar", File: SnipDir "\Diskar.txt", Items: []},
-    {Title: "Delat", File: "S:\Delade snippets\Delat.txt", Items: []}
+; Flikarna lagras i Snippets\tabs.txt (radformat: Titel|Fil) så att de
+; överlever uppdateringar/ny nedladdning av scriptet. Filen skapas med
+; standardflikar vid första körningen och ändras enklast i snippet-redigeraren.
+global SnipTabs := []
+
+; Standardflikar som skrivs till Snippets\tabs.txt när filen saknas.
+global DefaultTabs := [
+    {Title: "Standard", File: "Snippets.txt"},
+    {Title: "Win", File: "W Kommandon.txt"},
+    {Title: "Lin", File: "L Kommandon.txt"},
+    {Title: "Icinga", File: "Icinga.txt"},
+    {Title: "GUIn", File: "GUI.txt"},
+    {Title: "Patch", File: "Patch.txt"},
+    {Title: "Signaturer", File: "Signaturer.txt"},
+    {Title: "Diskar", File: "Diskar.txt"},
+    {Title: "Delat", File: "S:\Delade snippets\Delat.txt"}
 ]
-;<<< AUTO-TABS
 
 global ScriptEditor := "notepad.exe"
 
@@ -3497,7 +3498,7 @@ SKICKLÄGEN
   Skickar text tecken för tecken utan specialtolkning.
 
 SNIPPETS OCH FLIKAR
-- Flikar läses från filerna i Snippets-mappen. Fliklistan sparas direkt i scriptet (blocket AUTO-TABS högst upp).
+- Flikar läses från filerna i Snippets-mappen. Fliklistan sparas i Snippets\tabs.txt och överlever därför uppdateringar av scriptet.
 - ## skapar en vanlig snippet eller huvudrubrik.
 - ### under en ##-rubrik skapar grupperade undersnippets.
 - Knappen "Redigera" (eller Ctrl+Alt+E) öppnar snippet-redigeraren:
@@ -6416,55 +6417,65 @@ SetCtrlStyle(hwnd, style) {
 }
 
 ;==================================================
-; Flikar (sparas i scriptet)
+; Flikar (sparas i Snippets\tabs.txt)
 ;==================================================
-; Flikarna står i själva scriptet (blocket AUTO-TABS högst upp).
-; En gammal Snippets\tabs.txt läses bara in EN gång och flyttas då in i scriptet.
+; Flikarna lagras i Snippets\tabs.txt - inte i scriptet - så att de
+; överlever uppdateringar/ny nedladdning av scriptet. Format per rad:
+; Titel|Fil (Fil relativt Snippets-mappen eller en fullständig sökväg).
 LoadTabsConfig() {
-    global SnipTabs, SnipDir, TabsConfigFile, TabsInScript
+    global SnipTabs, SnipDir, TabsConfigFile, DefaultTabs
 
     if !InStr(FileExist(SnipDir), "D")
         DirCreate(SnipDir)
 
-    if TabsInScript {
-        RetireTabsFile()
-        return
+    ; äldre versioner bytte namn på sin flikfil till .gammal - återanvänd den om den finns
+    if !FileExist(TabsConfigFile) {
+        gammal := TabsConfigFile ".gammal"
+        if FileExist(gammal)
+            try FileCopy(gammal, TabsConfigFile, 1)
+    }
+
+    if !FileExist(TabsConfigFile) {
+        out := "; Flikar: Titel|Filnamn (relativt Snippets-mappen eller full sökväg). Ändras enklast i snippet-redigeraren.`n"
+
+        for _, tab in DefaultTabs
+            out .= tab.Title "|" tab.File "`n"
+
+        try {
+            f := FileOpen(TabsConfigFile, "w", "UTF-8")
+            f.Write(out)
+            f.Close()
+        }
     }
 
     tabs := []
+    text := ""
 
-    if FileExist(TabsConfigFile) {
+    try text := FileRead(TabsConfigFile, "UTF-8")
+    catch
         text := ""
 
-        try text := FileRead(TabsConfigFile, "UTF-8")
-        catch
-            text := ""
+    for _, rawLine in StrSplit(text, "`n", "`r") {
+        line := Trim(rawLine)
 
-        for _, rawLine in StrSplit(text, "`n", "`r") {
-            line := Trim(rawLine)
+        if (line = "" || SubStr(line, 1, 1) = ";")
+            continue
 
-            if (line = "" || SubStr(line, 1, 1) = ";")
-                continue
+        parts := StrSplit(line, "|")
+        title := Trim(parts[1])
 
-            parts := StrSplit(line, "|")
-            title := Trim(parts[1])
+        if (title = "")
+            continue
 
-            if (title = "")
-                continue
+        file := (parts.Length >= 2) ? Trim(parts[2]) : ""
+        if (file = "")
+            file := MakeSafeFileName(title) ".txt"
 
-            file := (parts.Length >= 2) ? Trim(parts[2]) : ""
-            if (file = "")
-                file := MakeSafeFileName(title) ".txt"
-
-            tabs.Push({Title: title, File: TabFilePathFromConfig(file), Items: []})
-        }
+        tabs.Push({Title: title, File: TabFilePathFromConfig(file), Items: []})
     }
 
     if (tabs.Length > 0)
         SnipTabs := tabs
-
-    if SaveTabsToScript(SnipTabs)
-        RetireTabsFile()
 }
 
 TabFilePathFromConfig(file) {
@@ -6490,13 +6501,7 @@ TabFileForConfig(path) {
 SaveTabsConfig(tabs) {
     global TabsConfigFile
 
-    if SaveTabsToScript(tabs) {
-        RetireTabsFile()
-        return
-    }
-
-    ; Reserv om scriptfilen inte går att skriva till (t.ex. kompilerad eller skrivskyddad)
-    out := "; Flikar: Titel|Filnamn (relativt Snippets-mappen). Ändras enklast i snippet-redigeraren.`n"
+    out := "; Flikar: Titel|Filnamn (relativt Snippets-mappen eller full sökväg). Ändras enklast i snippet-redigeraren.`n"
 
     for _, tab in tabs
         out .= tab.Title "|" TabFileForConfig(tab.File) "`n"
@@ -6505,6 +6510,9 @@ SaveTabsConfig(tabs) {
         f := FileOpen(TabsConfigFile, "w", "UTF-8")
         f.Write(out)
         f.Close()
+        return true
+    } catch {
+        return false
     }
 }
 
@@ -9353,7 +9361,7 @@ PasteTextWithKeys(text) {
 }
 
 ;==================================================
-; Scriptet sparar flikar och inställningar i sig självt (blocken AUTO-... högst upp)
+; Scriptet sparar inställningar i sig självt (blocket AUTO-SETTINGS högst upp); flikarna ligger i Snippets\tabs.txt
 ;==================================================
 ; Byter ut raderna mellan start- och slutmarkören för blocket. Returnerar true om
 ; blocket finns och innehållet nu stämmer (skriver bara när något faktiskt ändrats).
@@ -9409,46 +9417,6 @@ UpdateScriptBlock(name, body) {
         return true
     } catch {
         return false
-    }
-}
-
-AhkQuote(s) {
-    s := StrReplace(s, "``", "````")
-    s := StrReplace(s, '"', '``"')
-    return '"' s '"'
-}
-
-SaveTabsToScript(tabs) {
-    global SnipDir, TabsInScript
-
-    body := "global TabsInScript := true`nglobal SnipTabs := [`n"
-    prefix := SnipDir "\"
-
-    for i, tab in tabs {
-        if (StrLen(tab.File) > StrLen(prefix) && SubStr(tab.File, 1, StrLen(prefix)) = prefix)
-            fileExpr := "SnipDir " AhkQuote("\" SubStr(tab.File, StrLen(prefix) + 1))
-        else
-            fileExpr := AhkQuote(tab.File)
-
-        body .= "    {Title: " AhkQuote(tab.Title) ", File: " fileExpr ", Items: []}" (i < tabs.Length ? "," : "") "`n"
-    }
-
-    body .= "]"
-
-    if !UpdateScriptBlock("TABS", body)
-        return false
-
-    TabsInScript := true
-    return true
-}
-
-; Den gamla fliklistan används inte längre - byt namn så att den inte förvirrar
-RetireTabsFile() {
-    global TabsConfigFile
-
-    try {
-        if FileExist(TabsConfigFile)
-            FileMove(TabsConfigFile, TabsConfigFile ".gammal", 1)
     }
 }
 

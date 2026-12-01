@@ -3,6 +3,18 @@
 Alla anmärkningsvärda ändringar dokumenteras i den här filen.
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och versionerna följer [SemVer](https://semver.org/lang/sv/).
 
+## [1.1.0-beta1] - 2026-12-01
+
+### Ändrat (BETA)
+- **Flikarna ligger nu i `Snippets\tabs.txt` i stället för i scriptet.** Uppdaterar du scriptet eller hämtar det på nytt behålls dina flikar eftersom inställningarna nu ligger i Snippets-mappen och inte skrivs om i .ahk-filen.
+  - Filen skapas med standardflikar vid första körningen; format per rad: `Titel|Filnamn` (relativt Snippets-mappen eller fullständig sökväg).
+  - Snippet-redigeraren skriver fortfarande fliklistan — nu till `tabs.txt` i stället för in i scriptet.
+  - Äldre versioners `tabs.txt.gammal` återanvänds automatiskt om den finns.
+  - Anonymiserad standardflik "Delat" (nätverkssökvägen är nu en generisk platshållare som ändras i `tabs.txt`).
+
+### Före release
+- Beta: testa att skapa/döpa om/ta bort flikar och spara i redigeraren, kontrollera att `Snippets\tabs.txt` uppdateras och att en omladdning (Ctrl+Alt+R) behåller flikarna.
+
 ## [1.0.0] - 2026-12-01
 
 ### Lagt till
