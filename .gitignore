@@ -1,0 +1,14 @@
+# Användardata som skriptet skapar vid körning
+Snippets/
+*.ini
+
+# AutoHotkey-byggen
+*.exe
+*.ahk.bak
+*.ahk~
+
+# Loggfiler och temporära filer
+*.log
+*.tmp
+Thumbs.db
+desktop.ini
