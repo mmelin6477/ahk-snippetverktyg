@@ -25,13 +25,15 @@ jobs:
           mkdir -p dist
           zip -j "dist/AutoHotkey-${TAG}.zip" \
             "AutoGui_Newgui delat test.ahk" README.md CHANGELOG.md
+          cp "AutoGui_Newgui delat test.ahk" "dist/AutoHotkey-${TAG}.ahk"
 
       - name: Skapa release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" dist/*.zip \
+          FLAGS="--latest"
+          case "$TAG" in *beta*) FLAGS="$FLAGS --prerelease";; esac
+          gh release create "$TAG" dist/*.zip dist/*.ahk \
             --title "AHK Snippetverktyg $TAG" \
-            --generate-notes \
-            --latest
+            --generate-notes $FLAGS
