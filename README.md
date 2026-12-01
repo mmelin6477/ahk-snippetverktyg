@@ -77,6 +77,22 @@ De flesta inställningar ligger i konfigurationsblocket högst upp i skriptet:
 - RDPCLIP-stöd finns inbyggt (fix för urklipp i Remote Desktop-sessioner).
 - `^Esc`-avbrottet deklareras globalt så att avbrott under utskick fungerar.
 
+## Releases och changelog
+
+- [Releases](https://github.com/mmelin6477/ahk-snippetverktyg/releases) innehåller ett zip-paket per version (skript + README + changelog).
+- [CHANGELOG.md](CHANGELOG.md) dokumenterar ändringar per version (Keep a Changelog-format).
+
+Så här släpper du en ny version:
+
+```powershell
+# 1. Uppdatera CHANGELOG.md med ändringarna
+# 2. Tagga och pusha:
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+Workflowen `.github/workflows/release.yml` paketerar skriptet och skapar sedan en release med automatiskt genererade ändringsnoter (från commits sedan förra taggen). Den kan också köras manuellt via **Actions → Release → Run workflow** (då skapas inget paket för ny tagg utan fungerar som test).
+
 ## Licens
 
 Privat projekt — ingen öppen licens satt.

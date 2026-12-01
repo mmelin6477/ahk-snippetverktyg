@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Paketera skriptet
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist
+          zip -j "dist/AHK-Snippetverktyg-${TAG}.zip" \
+            "AutoGui_Newgui delat test.ahk" README.md CHANGELOG.md
+
+      - name: Skapa release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/*.zip \
+            --title "AHK Snippetverktyg $TAG" \
+            --generate-notes \
+            --latest
