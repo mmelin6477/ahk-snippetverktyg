@@ -35,10 +35,11 @@ jobs:
           TITLE="AHK Snippetverktyg $TAG"
 
           # Releasens avsnitt ur CHANGELOG.md ska alltid finnas i noterna.
-          # Om taggen saknar egen rubrik fallback:as till [Unreleased].
+          # Taggen har v-prefix (v1.1.0) men rubriken saknar det ([1.1.0]).
+          VER="${TAG#v}"
           START="^## \\[Unreleased\\]"
-          if grep -q "^## \\[$TAG\\]" CHANGELOG.md; then
-            START="^## \\[$TAG\\]"
+          if grep -q "^## \\[$VER\\]" CHANGELOG.md; then
+            START="^## \\[$VER\\]"
           fi
           awk -v s="$START" '
             $0 ~ s {f=1; next}
