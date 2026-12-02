@@ -4634,7 +4634,25 @@ ParseSnippetOptionList(raw) {
     return options
 }
 
+;--------------------------------------------------
+; Sanering av text som ska mata PCRE (RegExMatch/RegExReplace).
+; Inklistrad text kan innehalla ogiltiga UTF-16-kodenheter (ensamma
+; surrogater), och da kastar PCRE "PCRE execution error" (-10/-11)
+; nar den validerar texten. En UTF-8-roundtrip byter ut alla ogiltiga
+; enheter mot U+FFFD (ersattningstecken) medan vanlig text (inkl.
+; A-O och emoji) lerpas oforandrad. Verifierat mot alla kraschfall.
+;--------------------------------------------------
+SanitizeForRegex(s) {
+    if (s = "")
+        return s
+
+    buf := Buffer(StrPut(s, "UTF-8"))
+    StrPut(s, buf, "UTF-8")
+    return StrGet(buf, "UTF-8")
+}
+
 CollectSnippetVariableSpecs(text) {
+    text := SanitizeForRegex(text)
     specs := []
     seen := Map()
     pos := 1
@@ -4655,6 +4673,7 @@ CollectSnippetVariableSpecs(text) {
 }
 
 GetSnippetChoiceGroups(text) {
+    text := SanitizeForRegex(text)
     groups := []
     seen := Map()
     pos := 1
@@ -4734,6 +4753,7 @@ PrettyVarName(varName) {
 }
 
 ParseRepeatBlock(text) {
+    text := SanitizeForRegex(text)
     info := {
         HasBlock: false,
         Prefix: text,
@@ -4755,6 +4775,7 @@ ParseRepeatBlock(text) {
 }
 
 ReplaceSnippetVariables(text, values) {
+    text := SanitizeForRegex(text)
     if !IsObject(values)
         return text
 
@@ -5452,6 +5473,7 @@ SendSnippet(text, mode, useTempClipboard := true, saveToHistory := true, process
     if (useTempClipboard && saveToHistory && SaveSentSnippetsToHistory)
         SaveClipboardHistoryEntry(text)
 
+    text := SanitizeForRegex(text)
     hasKeys := (processKeys && RegExMatch(text, "i)\{(Tab|Enter)\}")) ? true : false
 
     switch mode {
@@ -6719,6 +6741,7 @@ ResolveGlobalVariable(name, fmt, &found, depth := 0) {
 
 ; Ersätter {{@namn}} och {{@namn:format}}. Okända globala variabler lämnas orörda.
 ExpandGlobalVariables(text, depth := 0) {
+    text := SanitizeForRegex(text)
     if !InStr(text, "{{@")
         return text
 
@@ -7752,6 +7775,9 @@ EdMarkDirty() {
     global gEd
     ed := gEd
 
+    if !IsObject(ed)
+        return
+
     if (ed.TabIdx >= 1 && ed.TabIdx <= ed.Tabs.Length)
         ed.Tabs[ed.TabIdx].Dirty := true
 
@@ -7760,6 +7786,9 @@ EdMarkDirty() {
 
 EdAnyDirty() {
     global gEd
+
+    if !IsObject(gEd)
+        return false
 
     if gEd.TabsDirty
         return true
@@ -7796,7 +7825,7 @@ EdGetSel(ctrl, &s, &e) {
 }
 
 EdCleanTitle(t) {
-    t := Trim(RegExReplace(t, "[\r\n]+", " "))
+    t := Trim(RegExReplace(SanitizeForRegex(t), "[\r\n]+", " "))
     return (t = "") ? "Namnlös" : t
 }
 
@@ -8527,6 +8556,7 @@ EdUpdateButtons() {
 
 ; Beskriver variablerna i en snippet i klartext (visas under textfältet)
 DescribeSnippetVariables(body) {
+    body := SanitizeForRegex(body)
     lines := []
 
     for _, spec in CollectSnippetVariableSpecs(body) {
@@ -8639,6 +8669,9 @@ EdBodyChanged(ctrl, *) {
         return
 
     v := StrReplace(StrReplace(ctrl.Value, "`r`n", "`n"), "`r", "`n")
+    ; Sanera har: inklistrad text kan innehalla ogiltiga tecken som PCRE
+    ; vagrar ata (se SanitizeForRegex). Da sparas aven filen ren.
+    v := SanitizeForRegex(v)
     if (v == item.Body)
         return
 
@@ -9401,6 +9434,7 @@ SaveSettings() {
 ; Tangenter i snippets: {Tab} och {Enter}
 ;==================================================
 KeyTokensToChars(text) {
+    text := SanitizeForRegex(text)
     text := RegExReplace(text, "i)\{Tab\}", "`t")
     return RegExReplace(text, "i)\{Enter\}", "`n")
 }
@@ -9409,6 +9443,7 @@ KeyTokensToChars(text) {
 PasteTextWithKeys(text) {
     global abortScript, gNormalDelayClick
 
+    text := SanitizeForRegex(text)
     savedClick := gNormalDelayClick
     pos := 1
 
@@ -9517,6 +9552,7 @@ EdJoin(arr, sep := ", ") {
 
 ; Hittar allt "speciellt" i snippettexten. Edit = går att ändra via dialogen.
 EdCollectVarItems(body) {
+    body := SanitizeForRegex(body)
     items := []
 
     for _, spec in CollectSnippetVariableSpecs(body) {
@@ -9606,23 +9642,27 @@ EdFillVarList(body, note := "") {
     if (!IsObject(ed) || !ed.HasOwnProp("VarLv"))
         return
 
-    lv := ed.VarLv
-    ed.VarItems := (note = "") ? EdCollectVarItems(body) : []
+    ; try skyddar mot kaskadfel om editor-GUI:n hunnit forstoras
+    ; (t.ex. efter fel-dialoger) medan anropenstar kover i koen
+    try {
+        lv := ed.VarLv
+        ed.VarItems := (note = "") ? EdCollectVarItems(body) : []
 
-    lv.Opt("-Redraw")
-    lv.Delete()
+        lv.Opt("-Redraw")
+        lv.Delete()
 
-    for _, it in ed.VarItems
-        lv.Add("", it.Label, it.Type, it.Detail)
+        for _, it in ed.VarItems
+            lv.Add("", it.Label, it.Type, it.Detail)
 
-    lv.Opt("+Redraw")
+        lv.Opt("+Redraw")
 
-    if (note != "")
-        ed.VarHint.Text := note
-    else if (ed.VarItems.Length = 0)
-        ed.VarHint.Text := "Inga variabler - texten skickas precis som den står."
-    else
-        ed.VarHint.Text := "Dubbelklicka på en rad för att ändra den, t.ex. alternativen i en rullista."
+        if (note != "")
+            ed.VarHint.Text := note
+        else if (ed.VarItems.Length = 0)
+            ed.VarHint.Text := "Inga variabler - texten skickas precis som den står."
+        else
+            ed.VarHint.Text := "Dubbelklicka på en rad för att ändra den, t.ex. alternativen i en rullista."
+    }
 }
 
 EdVarListDoubleClick(ctrl, row) {
@@ -9710,6 +9750,7 @@ EdEditVarRow(row) {
 
 ; Byter ut alla förekomster av variabeln (oavsett hur de är skrivna) mot den nya
 EdReplaceVariableByName(body, name, newToken) {
+    body := SanitizeForRegex(body)
     out := ""
     pos := 1
 
