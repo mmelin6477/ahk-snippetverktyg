@@ -36,13 +36,15 @@ jobs:
 
           # Releasens avsnitt ur CHANGELOG.md ska alltid finnas i noterna.
           # Taggen har v-prefix (v1.1.0) men rubriken saknar det ([1.1.0]).
+          # index()/grep -F matchar literal text - awk -v processar annars
+          # escapingar och gor [1.1.0] till teckenklass (hittade aldrig).
           VER="${TAG#v}"
-          START="^## \\[Unreleased\\]"
-          if grep -q "^## \\[$VER\\]" CHANGELOG.md; then
-            START="^## \\[$VER\\]"
+          SEC="Unreleased"
+          if grep -qF "## [$VER]" CHANGELOG.md; then
+            SEC="$VER"
           fi
-          awk -v s="$START" '
-            $0 ~ s {f=1; next}
+          awk -v sec="## [$SEC]" '
+            index($0, sec) == 1 {f=1; next}
             f && /^## / {exit}
             f {print}
           ' CHANGELOG.md > notes.md
