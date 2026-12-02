@@ -5,9 +5,6 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 
 ## [Unreleased]
 
-### Åtgärdat
-- **Krasch (PCRE execution error -10/-11) när snippet med inklistrad text sparades/redigerades**: text med ogiltiga UTF-16-tecken (ensamma surrogater, t.ex. från urklipp) fick PCRE att vägra köra regex mot snippet-texten, vilket i sin tur gav uppföljningsfel ("The control is destroyed", "no property named TabIdx") när fel-dialogerna stängde redigerar-GUI:n. All snippet-text saneras nu (ogiltiga tecken byts mot U+FFFD) innan regex körs, editor-funktionerna är skycladsade mot förstörda kontroller och filerna sparas rena.
-
 ### Ändrat
 - Standardflikarna i scriptet (reserv när `Snippets\tabs.txt` saknas) är utbytta mot generiska exempelflikar **Tabb1–Tabb4**; inga riktiga fliknamn eller sökvägar finns längre i koden.
 - Skriptfilerna har fått standardiserade namn: huvudfilen heter `AutoGui.ahk` och den tidigare versionen `AutoGui-v0.9.0.ahk`. Release-assets heter nu `AutoGui-v<version>.zip`/`.ahk`.
@@ -15,6 +12,14 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 ### Lagt till
 - **Högerklicksmeny på flikar**: *Välj mapp för fliken...* pekar om valfri flik till en egen mapp (lokal eller nätverk) och *Ny delad flik...* skapar en ny flik som pekar på `mapp\Namn.txt` — enkel hantering av flera delade snippets-mappar. Standardfliken *Delat* pekar nu på `Snippets\Delat.txt` tills du väljer egen mapp. Allting sparas i `Snippets\tabs.txt`.
 - **Release-fix**: betataggar skapar nu prerelease-korrekta releases (arbetsflödet misslyckades tidigare när `--latest` kombinerades med `--prerelease`).
+
+## [1.1.0-beta3] - 2026-12-02
+
+### Åtgärdat
+- **Krasch (PCRE execution error -10/-11) när snippet med inklistrad text sparades/redigerades**: text med ogiltiga UTF-16-tecken (ensamma surrogater, t.ex. från urklipp) fick PCRE att vägra köra regex mot snippet-texten, vilket i sin tur gav uppföljningsfel ("The control is destroyed", "no property named TabIdx") när fel-dialogerna stängde redigerar-GUI:n. All snippet-text saneras nu (ogiltiga tecken byts mot U+FFFD) innan regex körs, editor-funktionerna är skyddade mot förstörda kontroller och filerna sparas rena.
+
+### Ändrat
+- Release-noter innehåller nu alltid releasens avsnitt ur CHANGELOG.md (tas fram automatiskt av arbetsflödet).
 
 ## [1.1.0-beta1] - 2026-12-01
 

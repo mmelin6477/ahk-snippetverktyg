@@ -33,10 +33,31 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           TITLE="AHK Snippetverktyg $TAG"
-          if [[ "$TAG" == *beta* ]]; then
-            gh release create "$TAG" dist/*.zip dist/*.ahk \
-              --title "$TITLE" --generate-notes --prerelease
-          else
-            gh release create "$TAG" dist/*.zip dist/*.ahk \
-              --title "$TITLE" --generate-notes --latest
+
+          # Releasens avsnitt ur CHANGELOG.md ska alltid finnas i noterna.
+          # Om taggen saknar egen rubrik fallback:as till [Unreleased].
+          START="^## \\[Unreleased\\]"
+          if grep -q "^## \\[$TAG\\]" CHANGELOG.md; then
+            START="^## \\[$TAG\\]"
           fi
+          awk -v s="$START" '
+            $0 ~ s {f=1; next}
+            f && /^## / {exit}
+            f {print}
+          ' CHANGELOG.md > notes.md
+
+          # Jamforelselank mot foregaende tagg + standardnot om sanering
+          PREV=$(git tag --sort=-creatordate | grep -vx "$TAG" | head -n 1)
+          if [ -n "$PREV" ]; then
+            printf '\n**Full Changelog**: https://github.com/%s/compare/%s...%s\n' \
+              "${{ github.repository }}" "$PREV" "$TAG" >> notes.md
+          fi
+          printf '\n---\n**Obs:** Filerna i denna release har sanerats (känsliga lokala sökvägar ersatta) inför publicering på GitHub.\n' >> notes.md
+
+          FLAGS="--latest"
+          if [[ "$TAG" == *beta* ]]; then
+            FLAGS="--prerelease"
+          fi
+
+          gh release create "$TAG" dist/*.zip dist/*.ahk \
+            --title "$TITLE" --notes-file notes.md $FLAGS
