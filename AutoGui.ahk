@@ -159,7 +159,7 @@ global gEd := 0
 
 ; Uppdateringskoll mot GitHub-releaser. AppVersion maste matcha
 ; release-taggens versionnummer (utan "v") - hoj den vid varje release.
-global AppVersion := "1.2.0"
+global AppVersion := "1.2.1"
 global UpdateCheckRepo := "mmelin6477/ahk-snippetverktyg"
 global gUpdateBannerBtn := 0
 global gUpdateDismissed := false
@@ -10453,12 +10453,14 @@ CheckForUpdate() {
     global AppVersion, UpdateCheckRepo, gUpdateLatestVer, SnipDir
     global gUpdateBannerBtn, gUpdateDismissed
 
+    UpdLog("start AppVersion=" AppVersion)
     tmp := ""
     try {
         api := "https://api.github.com/repos/" UpdateCheckRepo "/releases/latest"
 
         ; 1) anonym koll (public repo)
         tmp := TryFetchLatestRelease(api, "")
+        UpdLog("anonym " (tmp != "" ? "OK" : "MISSLYCKAD"))
 
         ; 2) vid misslyckande: lokal token-fil (privat repo)
         if (tmp = "") {
@@ -10469,11 +10471,16 @@ CheckForUpdate() {
                     tok := Trim(StrSplit(tok, "`n")[1])
                 if (tok != "")
                     tmp := TryFetchLatestRelease(api, tok)
+                UpdLog("token " (tmp != "" ? "OK" : "MISSLYCKAD"))
+            } else {
+                UpdLog("ingen token-fil")
             }
         }
 
-        if (tmp = "")
+        if (tmp = "") {
+            UpdLog("avslutar: ingen data")
             return
+        }
 
         latest := ""
         try {
@@ -10481,14 +10488,19 @@ CheckForUpdate() {
             if RegExMatch(SanitizeForRegex(body), '"tag_name"\s*:\s*"v?([^"]+)"', &m)
                 latest := Trim(m[1])
         }
+        UpdLog("latest=" latest)
 
         if (latest != "" && IsVersionNewer(latest, AppVersion)) {
             gUpdateLatestVer := latest
             gUpdateDismissed := false
             ShowUpdateBanner()
+            UpdLog("banner visad (newer)")
+        } else {
+            UpdLog("banner EJ visad (newer=" IsVersionNewer(latest, AppVersion) ")")
         }
     }
-    catch {
+    catch as e {
+        UpdLog("CATCH: " e.Message " line " e.Line)
         ; tyst - uppdateringskollen far aldig krascha programmet
     }
     if (tmp != "") {
@@ -10497,6 +10509,16 @@ CheckForUpdate() {
 }
 
 ; Gar via fil eftersom Download() kraver filepath. Returnerar filsokvag, "" vid fel.
+; Diagnostiklogg for uppdateringskollen - skriver till Snippets\update_check.log.
+UpdLog(msg) {
+    global SnipDir
+    try {
+        f := FileOpen(SnipDir "\update_check.log", "a", "UTF-8-RAW")
+        f.WriteLine(A_Now " " msg)
+        f.Close()
+    }
+}
+
 TryFetchLatestRelease(apiUrl, token) {
     tmp := A_Temp "\autogui_release_check.json"
 
@@ -10656,6 +10678,7 @@ ShowUpdateBanner() {
     show := (gUpdateLatestVer != "" && !gUpdateDismissed)
     try gUpdateBannerBtn.Visible := show
     try gUpdateBannerBtn.Text := "Uppdatering " gUpdateLatestVer
+    try UpdLog("ShowUpdateBanner show=" show " btn=" IsObject(gUpdateBannerBtn) " latest=" gUpdateLatestVer)
 
     if show && IsObject(gMainBase) && gMainBase.Has("Main")
         try gMainBase.Main.Invalidate()
