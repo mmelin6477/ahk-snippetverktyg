@@ -5,6 +5,8 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
 ### Åtgärdat
 
 - Fix: "Invalid callback function" vid start för vissa installationer — uppdateringsknappens klick-/högerklicksfunktioner är nu variadiska och OnEvent-registreringen är try-skyddad.
