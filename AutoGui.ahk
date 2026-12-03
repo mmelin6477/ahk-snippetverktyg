@@ -4368,6 +4368,8 @@ BuildMainGui(selectedTab, prebuild := false) {
     gUpdateDismissBtn := guiSnip.Add("Text", "x" (updX + updW + 4) " y" tabsY " w" tabH " h" tabH " Center 0x200 Background" theme.Warn " c" theme.WarnFg, Chr(0xE711))
     guiSnip.SetFont("s10", UiFont)
     gUpdateDismissBtn.OnEvent("Click", (*) => UpdateBannerDismiss())
+    hRgn := DllCall("gdi32\CreateRoundRectRgn", "int", 0, "int", 0, "int", tabH + 1, "int", tabH + 1, "int", 8, "int", 8, "ptr")
+    DllCall("SetWindowRgn", "ptr", gUpdateDismissBtn.Hwnd, "ptr", hRgn, "int", true)  ; runda hörn, samma look som knappar
     gUpdateDismissBtn.Visible := false
     ShowUpdateBannerIfKnown()
 
