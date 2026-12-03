@@ -5,6 +5,10 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 
 ## [Unreleased]
 
+### Ändrat
+
+- Diagnostik för uppdateringskollen visas nu som avisering (TrayTip) vid fel i stället för loggfil.
+
 ### Lagt till
 
 - Diagnostik: uppdateringskollen skriver en logg till `Snippets\update_check.log` (tid, senaste release, om knappen visades) för felsökning.

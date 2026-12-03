@@ -159,7 +159,7 @@ global gEd := 0
 
 ; Uppdateringskoll mot GitHub-releaser. AppVersion maste matcha
 ; release-taggens versionnummer (utan "v") - hoj den vid varje release.
-global AppVersion := "1.2.0"
+global AppVersion := "1.2.0-beta1"
 global UpdateCheckRepo := "mmelin6477/ahk-snippetverktyg"
 global gUpdateBannerBtn := 0
 global gUpdateDismissed := false
@@ -10451,7 +10451,7 @@ PasteRichParts(parts) {
 ; (en rad). Allt gar tyst - ingen felruta om kollen misslyckas.
 CheckForUpdate() {
     global AppVersion, UpdateCheckRepo, gUpdateLatestVer, SnipDir
-    global gUpdateBannerBtn, gUpdateDismissed
+    global gUpdateBannerBtn, gUpdateDismissed, UpdDiag := ""
 
     UpdLog("start AppVersion=" AppVersion)
     tmp := ""
@@ -10479,6 +10479,7 @@ CheckForUpdate() {
 
         if (tmp = "") {
             UpdLog("avslutar: ingen data")
+            TrayTip("AutoGui uppdateringskoll", UpdDiag, "")
             return
         }
 
@@ -10506,17 +10507,16 @@ CheckForUpdate() {
     if (tmp != "") {
         try FileDelete(tmp)
     }
+    ; Diagnostik under betatestet: visa sammanstallningen iUI i stallet for loggfil.
+    if (UpdDiag != "" && (InStr(UpdDiag, "CATCH") || !InStr(UpdDiag, "latest="))) {
+        TrayTip("AutoGui uppdateringskoll", UpdDiag, "")
+    }
 }
 
-; Gar via fil eftersom Download() kraver filepath. Returnerar filsokvag, "" vid fel.
-; Diagnostiklogg for uppdateringskollen - skriver till Snippets\update_check.log.
+; Diagnostik for uppdateringskollen - samlas i minnet, visas som TrayTip vid fel.
 UpdLog(msg) {
-    global SnipDir
-    try {
-        f := FileOpen(SnipDir "\update_check.log", "a", "UTF-8-RAW")
-        f.WriteLine(A_Now " " msg)
-        f.Close()
-    }
+    global UpdDiag
+    UpdDiag .= A_Now " " msg "`n"
 }
 
 TryFetchLatestRelease(apiUrl, token) {
