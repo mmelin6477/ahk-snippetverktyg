@@ -5,6 +5,10 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 
 ## [Unreleased]
 
+### Borttaget
+
+- Diagnostikaviseringen (TrayTip) från uppdateringskollen är borttagen; kollen körs nu tyst igen.
+
 ### Åtgärdat
 
 - Fix: uppdateringskollen kördes aldrig via timern på vissa system (timer-callbacken registreras nu som closure).

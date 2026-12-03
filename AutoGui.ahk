@@ -159,7 +159,7 @@ global gEd := 0
 
 ; Uppdateringskoll mot GitHub-releaser. AppVersion maste matcha
 ; release-taggens versionnummer (utan "v") - hoj den vid varje release.
-global AppVersion := "1.2.0-beta2"
+global AppVersion := "1.2.0-beta3"
 global UpdateCheckRepo := "mmelin6477/ahk-snippetverktyg"
 global gUpdateBannerBtn := 0
 global gUpdateDismissed := false
@@ -10479,7 +10479,6 @@ CheckForUpdate() {
 
         if (tmp = "") {
             UpdLog("avslutar: ingen data")
-            TrayTip("AutoGui uppdateringskoll", UpdDiag, "")
             return
         }
 
@@ -10507,8 +10506,6 @@ CheckForUpdate() {
     if (tmp != "") {
         try FileDelete(tmp)
     }
-    ; Diagnostik under betatestet: TrayTip ALLTID sa vi ser att kollen kor.
-    TrayTip("AutoGui uppdateringskoll", UpdDiag, "")
 }
 
 ; Diagnostik for uppdateringskollen - samlas i minnet, visas som TrayTip vid fel.
