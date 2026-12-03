@@ -4365,9 +4365,9 @@ BuildMainGui(selectedTab, prebuild := false) {
         , "Uppdatering tillgänglig", theme, UpdateBannerClicked, "warn", Chr(0xE7BA))
     gUpdateBannerBtn.Visible := false
     guiSnip.SetFont("s10", IconFont)  ; ikonfont for krysset, aterstalls direkt efter
-    gUpdateDismissBtn := guiSnip.Add("Button", "x" (updX + updW + 4) " y" tabsY " w" tabH " h" tabH, Chr(0xE711))
+    gUpdateDismissBtn := AddDarkButton(guiSnip, "x" (updX + updW + 4) " y" tabsY " w" tabH " h" tabH
+        , Chr(0xE711), theme, (*) => UpdateBannerDismiss(), "warn", Chr(0xE711))
     guiSnip.SetFont("s10", UiFont)
-    gUpdateDismissBtn.OnEvent("Click", (*) => UpdateBannerDismiss())
     gUpdateDismissBtn.Visible := false
     ShowUpdateBannerIfKnown()
 
