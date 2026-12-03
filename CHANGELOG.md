@@ -5,6 +5,11 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 
 ## [Unreleased]
 
+### Åtgärdat
+
+- Fix: uppdateringskollen kördes aldrig via timern på vissa system (timer-callbacken registreras nu som closure).
+- Fix: krasch i bannerns ritning (`gMainBase.Has("Main")` på ett objekt utan Has-metod) fångades och stoppade diagnosloggning.
+
 ### Ändrat
 
 - Diagnostik för uppdateringskollen visas nu som avisering (TrayTip) vid fel i stället för loggfil.

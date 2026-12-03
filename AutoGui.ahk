@@ -159,7 +159,7 @@ global gEd := 0
 
 ; Uppdateringskoll mot GitHub-releaser. AppVersion maste matcha
 ; release-taggens versionnummer (utan "v") - hoj den vid varje release.
-global AppVersion := "1.2.0-beta1"
+global AppVersion := "1.2.0-beta2"
 global UpdateCheckRepo := "mmelin6477/ahk-snippetverktyg"
 global gUpdateBannerBtn := 0
 global gUpdateDismissed := false
@@ -189,7 +189,7 @@ SetTimer(PrebuildMainGui, -400)
 
 ; Uppdateringskoll: en gang strax efter start, sedan var 6:e timme.
 ; Tyst om det inte gar (privat repo, inget natverk, rate limit).
-SetTimer(CheckForUpdate, -6000)
+SetTimer((*) => CheckForUpdate(), -6000)
 SetTimer(CheckForUpdate, 21600000)
 
 ;==================================================
@@ -10678,8 +10678,6 @@ ShowUpdateBanner() {
     try gUpdateBannerBtn.Text := "Uppdatering " gUpdateLatestVer
     try UpdLog("ShowUpdateBanner show=" show " btn=" IsObject(gUpdateBannerBtn) " latest=" gUpdateLatestVer)
 
-    if show && IsObject(gMainBase) && gMainBase.Has("Main")
-        try gMainBase.Main.Invalidate()
 }
 
 ; Visar banderollen direkt om en tidigare koll redan hittat en ny version
