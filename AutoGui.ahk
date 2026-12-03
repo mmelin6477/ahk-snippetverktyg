@@ -10507,10 +10507,8 @@ CheckForUpdate() {
     if (tmp != "") {
         try FileDelete(tmp)
     }
-    ; Diagnostik under betatestet: visa sammanstallningen iUI i stallet for loggfil.
-    if (UpdDiag != "" && (InStr(UpdDiag, "CATCH") || !InStr(UpdDiag, "latest="))) {
-        TrayTip("AutoGui uppdateringskoll", UpdDiag, "")
-    }
+    ; Diagnostik under betatestet: TrayTip ALLTID sa vi ser att kollen kor.
+    TrayTip("AutoGui uppdateringskoll", UpdDiag, "")
 }
 
 ; Diagnostik for uppdateringskollen - samlas i minnet, visas som TrayTip vid fel.
