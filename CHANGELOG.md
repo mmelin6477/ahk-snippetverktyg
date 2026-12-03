@@ -7,6 +7,8 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 
 ### Ändrat
 
+- Bannern "Uppdatering tillgänglig" har en egen kryssknapp (⨯) som döljer den till nästa dag; högerklicksdöljet är borttaget.
+
 - Högerklick på "Uppdatering tillgänglig" döljer nu bannern till nästa dag (tidigare bara för sessionen); dold-status sparas i `Snippets\update_dismissed.txt`.
 
 ### Borttaget

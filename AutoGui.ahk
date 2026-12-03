@@ -162,6 +162,7 @@ global gEd := 0
 global AppVersion := "1.2.0-beta1"
 global UpdateCheckRepo := "mmelin6477/ahk-snippetverktyg"
 global gUpdateBannerBtn := 0
+global gUpdateDismissBtn := 0
 global gUpdateDismissed := false
 global gUpdateLatestVer := ""
 
@@ -4275,7 +4276,7 @@ BuildMainGui(selectedTab, prebuild := false) {
     global gMoveUpBtn, gMoveDownBtn, gClearQueueBtn
     global gAutotypeDelayEdit, AutotypeCharDelay
     global gNormalDelayClick, gNormalDelayClickChk, gNormalDelayClickMs, gNormalDelayClickEdit
-    global MainW, MainH, UiFont, MonoFont, IconFont, gMainAnchors, gMainBase, gUpdateBannerBtn
+    global MainW, MainH, UiFont, MonoFont, IconFont, gMainAnchors, gMainBase, gUpdateBannerBtn, gUpdateDismissBtn
 
     gSelectedTab := selectedTab
 
@@ -4357,12 +4358,16 @@ BuildMainGui(selectedTab, prebuild := false) {
         tabX += tw + tabGap
     }
 
-    ; ---------- Uppdateringsknapp (visas bara när en ny release finns) ----------
+    ; ---------- Uppdateringsknapp (visas bara när en ny release finns) + kryssknapp ----------
     updW := 196
-    gUpdateBannerBtn := AddDarkButton(guiSnip, "x" (winW - M - updW) " y" tabsY " w" updW " h" tabH
+    updX := winW - M - updW - tabH - 4
+    gUpdateBannerBtn := AddDarkButton(guiSnip, "x" updX " y" tabsY " w" updW " h" tabH
         , "Uppdatering tillgänglig", theme, UpdateBannerClicked, "warn", Chr(0xE7BA))
-    try gUpdateBannerBtn.OnEvent("ContextMenu", UpdateBannerDismiss)  ; högerklick döljer för sessionen
     gUpdateBannerBtn.Visible := false
+    gUpdateDismissBtn := guiSnip.Add("Button", "x" (updX + updW + 4) " y" tabsY " w" tabH " h" tabH, Chr(0xE711))
+    gUpdateDismissBtn.Font("s10", "Segoe MDL2 Assets")
+    gUpdateDismissBtn.OnEvent("Click", (*) => UpdateBannerDismiss())
+    gUpdateDismissBtn.Visible := false
     ShowUpdateBannerIfKnown()
 
     ; ---------- Mått för mittdelen ----------
@@ -9840,7 +9845,7 @@ GetSavedMainSize() {
 ;   AW/AH = hur stor del av den extra bredden/höjden kontrollen växer
 ; Allt räknas i riktiga pixlar (ControlGetPos/SetWindowPos) så att det stämmer i alla DPI-lägen.
 InitMainAnchors(L) {
-    global guiSnip, gMainAnchors, gMainBase, gPreviewPic, gPreviewEdit, gQueueLv, gHistChipHwnds
+    global guiSnip, gMainAnchors, gMainBase, gPreviewPic, gPreviewEdit, gQueueLv, gHistChipHwnds, gUpdateDismissBtn
 
     gMainAnchors := []
     gMainBase := 0
@@ -10683,7 +10688,7 @@ IsUpdateDismissedToday(ver) {
 }
 
 ShowUpdateBanner() {
-    global gUpdateBannerBtn, gUpdateDismissed, gUpdateLatestVer, gMainBase
+    global gUpdateBannerBtn, gUpdateDismissed, gUpdateLatestVer, gMainBase, gUpdateDismissBtn
 
     if !IsObject(gUpdateBannerBtn)
         return
@@ -10691,6 +10696,7 @@ ShowUpdateBanner() {
     show := (gUpdateLatestVer != "" && !gUpdateDismissed && !IsUpdateDismissedToday(gUpdateLatestVer))
     try gUpdateBannerBtn.Visible := show
     try gUpdateBannerBtn.Text := "Uppdatering " gUpdateLatestVer
+    try gUpdateDismissBtn.Visible := show
     try UpdLog("ShowUpdateBanner show=" show " btn=" IsObject(gUpdateBannerBtn) " latest=" gUpdateLatestVer)
 
 }
