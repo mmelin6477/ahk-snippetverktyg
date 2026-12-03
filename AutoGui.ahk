@@ -159,7 +159,7 @@ global gEd := 0
 
 ; Uppdateringskoll mot GitHub-releaser. AppVersion maste matcha
 ; release-taggens versionnummer (utan "v") - hoj den vid varje release.
-global AppVersion := "1.2.0-beta3"
+global AppVersion := "1.2.0-beta4"
 global UpdateCheckRepo := "mmelin6477/ahk-snippetverktyg"
 global gUpdateBannerBtn := 0
 global gUpdateDismissed := false
@@ -10659,9 +10659,27 @@ UpdateBannerClicked(*) {
 }
 
 UpdateBannerDismiss(*) {
-    global gUpdateDismissed
+    global gUpdateDismissed, gUpdateLatestVer
     gUpdateDismissed := true
+    ; Spara dold-status för idag så bannern inte kommer tillbaka förrän nästa dag
+    try {
+        f := SnipDir "\update_dismissed.txt"
+        if FileExist(f)
+            FileDelete(f)
+        FileAppend(SubStr(A_Now, 1, 8) "|" gUpdateLatestVer, f, "UTF-8")
+    }
     ShowUpdateBanner()
+}
+
+; true om bannern för just denna version redan doldes idag
+IsUpdateDismissedToday(ver) {
+    f := SnipDir "\update_dismissed.txt"
+    if !FileExist(f)
+        return false
+    line := ""
+    try line := Trim(FileRead(f, "UTF-8"))
+    parts := StrSplit(line, "|")
+    return (parts.Length >= 2 && parts[1] = SubStr(A_Now, 1, 8) && parts[2] = ver)
 }
 
 ShowUpdateBanner() {
@@ -10670,7 +10688,7 @@ ShowUpdateBanner() {
     if !IsObject(gUpdateBannerBtn)
         return
 
-    show := (gUpdateLatestVer != "" && !gUpdateDismissed)
+    show := (gUpdateLatestVer != "" && !gUpdateDismissed && !IsUpdateDismissedToday(gUpdateLatestVer))
     try gUpdateBannerBtn.Visible := show
     try gUpdateBannerBtn.Text := "Uppdatering " gUpdateLatestVer
     try UpdLog("ShowUpdateBanner show=" show " btn=" IsObject(gUpdateBannerBtn) " latest=" gUpdateLatestVer)

@@ -5,6 +5,10 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 
 ## [Unreleased]
 
+### Ändrat
+
+- Högerklick på "Uppdatering tillgänglig" döljer nu bannern till nästa dag (tidigare bara för sessionen); dold-status sparas i `Snippets\update_dismissed.txt`.
+
 ### Borttaget
 
 - Diagnostikaviseringen (TrayTip) från uppdateringskollen är borttagen; kollen körs nu tyst igen.
