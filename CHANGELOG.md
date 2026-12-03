@@ -5,6 +5,10 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 
 ## [Unreleased]
 
+### Lagt till
+
+- Uppdateringskoll: knapp "Uppdatering tillgänglig" uppe till höger visar gult när en nyare release finns på GitHub (koll vid start och sedan var 6:e timme). Klick öppnar releases-sidan, högerklick döljer för sessionen. Vid privat repo kan en token läggas i `Snippets\update_token.txt`.
+
 ## [1.1.0] - 2026-12-02
 
 ### Lagt till

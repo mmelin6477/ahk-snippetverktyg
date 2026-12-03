@@ -157,6 +157,14 @@ global gUserGlobals := Map()
 global gSuppressVarMemory := false
 global gEd := 0
 
+; Uppdateringskoll mot GitHub-releaser. AppVersion maste matcha
+; release-taggens versionnummer (utan "v") - hoj den vid varje release.
+global AppVersion := "1.2.0"
+global UpdateCheckRepo := "mmelin6477/ahk-snippetverktyg"
+global gUpdateBannerBtn := 0
+global gUpdateDismissed := false
+global gUpdateLatestVer := ""
+
 ; Senast använda inställningar - skrivs om av scriptet när det avslutas eller laddas om.
 ;>>> AUTO-SETTINGS
 AutotypeCharDelay := 40
@@ -178,6 +186,11 @@ OnClipboardChange(ClipboardChanged)
 InitDarkUxTheme()
 OnMessage(0x007B, WM_CONTEXTMENU_TABS)
 SetTimer(PrebuildMainGui, -400)
+
+; Uppdateringskoll: en gang strax efter start, sedan var 6:e timme.
+; Tyst om det inte gar (privat repo, inget natverk, rate limit).
+SetTimer(CheckForUpdate, -6000)
+SetTimer(CheckForUpdate, 21600000)
 
 ;==================================================
 ; Hotkeys
@@ -4262,7 +4275,7 @@ BuildMainGui(selectedTab, prebuild := false) {
     global gMoveUpBtn, gMoveDownBtn, gClearQueueBtn
     global gAutotypeDelayEdit, AutotypeCharDelay
     global gNormalDelayClick, gNormalDelayClickChk, gNormalDelayClickMs, gNormalDelayClickEdit
-    global MainW, MainH, UiFont, MonoFont, IconFont, gMainAnchors, gMainBase
+    global MainW, MainH, UiFont, MonoFont, IconFont, gMainAnchors, gMainBase, gUpdateBannerBtn
 
     gSelectedTab := selectedTab
 
@@ -4343,6 +4356,14 @@ BuildMainGui(selectedTab, prebuild := false) {
         gTabButtons.Push({Btn: tabBtn, Idx: idx, Title: tab.Title})
         tabX += tw + tabGap
     }
+
+    ; ---------- Uppdateringsknapp (visas bara när en ny release finns) ----------
+    updW := 196
+    gUpdateBannerBtn := AddDarkButton(guiSnip, "x" (winW - M - updW) " y" tabsY " w" updW " h" tabH
+        , "Uppdatering tillgänglig", theme, UpdateBannerClicked, "warn", Chr(0xE7BA))
+    gUpdateBannerBtn.OnEvent("ContextMenu", UpdateBannerDismiss)  ; högerklick döljer för sessionen
+    gUpdateBannerBtn.Visible := false
+    ShowUpdateBannerIfKnown()
 
     ; ---------- Mått för mittdelen ----------
     headY := 102
@@ -4517,7 +4538,7 @@ BuildMainGui(selectedTab, prebuild := false) {
     ; Fönstret byggs alltid i grundstorleken. Därefter registreras hur varje kontroll
     ; ska följa med när fönstret ändrar storlek, och sist sätts den sparade storleken.
     layout := {HeadY: headY, BarTop: barY - 8, C2X: c2x, C3X: c3x, A1Y: a1Y, QToggleY: qToggleY
-        , RightTopX: editX, RightBarX: 860, F1: 0.42}
+        , RightTopX: M + updW, RightBarX: 860, F1: 0.42}
     sz := GetSavedMainSize()
 
     if prebuild {
@@ -5953,6 +5974,12 @@ GetThemeColors() {
     t.CaptionBg     := bg
     t.CaptionFg     := t.Fg
 
+    ; gul "uppdatering tillgänglig"-knapp
+    t.Warn        := "FFC83D"
+    t.WarnHot     := "FFD35C"
+    t.WarnPressed := "EDB327"
+    t.WarnFg      := (HexLuma(t.Warn) > 0.55) ? "000000" : "FFFFFF"
+
     return t
 }
 
@@ -6397,6 +6424,13 @@ WM_DRAWITEM(wParam, lParam, msg, hwnd) {
                     fill := pressed ? t.SubtlePressed : (hot ? t.SubtleHot : "")
                     if (kind = "icon" && !hot)
                         fg := t.FgDim
+                }
+
+            case "warn":
+                if !disabled {
+                    fill := pressed ? t.WarnPressed : (hot ? t.WarnHot : t.Warn)
+                    fg := t.WarnFg
+                    border := ""
                 }
 
             default:
@@ -9840,7 +9874,7 @@ InitMainAnchors(L) {
         ah := 0
 
         if (gy < L.HeadY - 2) {
-            ; översta raderna: bara knapparna längst till höger följer högerkanten
+            ; översta raderna: bara knapparna längst till höger (och uppdateringsknappen) följer högerkanten
             if (gx >= L.RightTopX - 2)
                 ax := 1
         } else if (gy >= L.BarTop - 2) {
@@ -10404,4 +10438,233 @@ PasteRichParts(parts) {
     ; program med bilder läser urklippet lite senare - vänta innan det återställs
     Sleep(res.Images > 0 ? 800 : 250)
     SetClipboardAnySilently(oldClip, false)
+}
+
+;==================================================
+; Uppdateringskoll mot GitHub
+;==================================================
+; Kollar GitHub API efter senaste release i UpdateCheckRepo. Hittas en nyare
+; version an AppVersion visas en gul "Uppdatering tillgänglig"-knapp uppe till
+; höger (klick = öppna releases-sidan, högerklick = dölj för sessionen).
+; Anonym anrop funkar bara när repot är publikt; om repot är privat kan en
+; GitHub-token med klasiskt PAT-lasrättighet läggas i Snippets\update_token.txt
+; (en rad). Allt gar tyst - ingen felruta om kollen misslyckas.
+CheckForUpdate() {
+    global AppVersion, UpdateCheckRepo, gUpdateLatestVer, SnipDir
+    global gUpdateBannerBtn, gUpdateDismissed
+
+    tmp := ""
+    try {
+        api := "https://api.github.com/repos/" UpdateCheckRepo "/releases/latest"
+
+        ; 1) anonym koll (public repo)
+        tmp := TryFetchLatestRelease(api, "")
+
+        ; 2) vid misslyckande: lokal token-fil (privat repo)
+        if (tmp = "") {
+            tok := ""
+            try tok := Trim(FileRead(SnipDir "\update_token.txt", "UTF-8"))
+            if (tok != "") {
+                if InStr(tok, "`n") || InStr(tok, "`r")   ; hela filen las in - ta forsta raden
+                    tok := Trim(StrSplit(tok, "`n")[1])
+                if (tok != "")
+                    tmp := TryFetchLatestRelease(api, tok)
+            }
+        }
+
+        if (tmp = "")
+            return
+
+        latest := ""
+        try {
+            body := FileRead(tmp, "UTF-8")
+            if RegExMatch(SanitizeForRegex(body), '"tag_name"\s*:\s*"v?([^"]+)"', &m)
+                latest := Trim(m[1])
+        }
+
+        if (latest != "" && IsVersionNewer(latest, AppVersion)) {
+            gUpdateLatestVer := latest
+            gUpdateDismissed := false
+            ShowUpdateBanner()
+        }
+    }
+    catch {
+        ; tyst - uppdateringskollen far aldig krascha programmet
+    }
+    if (tmp != "") {
+        try FileDelete(tmp)
+    }
+}
+
+; Gar via fil eftersom Download() kraver filepath. Returnerar filsokvag, "" vid fel.
+TryFetchLatestRelease(apiUrl, token) {
+    tmp := A_Temp "\autogui_release_check.json"
+
+    try {
+        Download2(apiUrl, tmp, (token != "") ? ("Authorization: Bearer " token) : "")
+    } catch {
+        return ""
+    }
+
+    return tmp
+}
+
+; Download() i AutoHotkey v2 har ingen headers-parameter - har en tunn
+; wrapper som laddar ner via WinHTTP istallet (sa at vi kan skicka
+; Authorization-headern for privata repot).
+Download2(url, filepath, headers := "") {
+    wh := DllCall("winhttp\WinHttpOpen", "wstr", "AutoGui", "uint", 1, "wstr", "", "wstr", "", "uint", 0, "ptr")
+    if !wh
+        throw Error("WinHttpOpen fail")
+
+    try {
+        host := url
+        if RegExMatch(url, "^https?://([^/]+)(.*)$", &m) {
+            host := m[1]
+            path := m[2]
+        } else {
+            path := "/"
+        }
+
+        port := 443
+        secure := true
+        if InStr(url, "http://") = 1 {
+            port := 80
+            secure := false
+        }
+
+        conn := DllCall("winhttp\WinHttpConnect", "ptr", wh, "wstr", host, "uint", port, "uint", 0, "ptr")
+        if !conn
+            throw Error("WinHttpConnect fail")
+
+        req := DllCall("winhttp\WinHttpOpenRequest", "ptr", conn, "wstr", "GET", "wstr", path
+            , "wstr", "HTTP/1.1", "wstr", "", "wstr", "", "uint", secure ? 0x00800000 : 0, "ptr")
+        if !req
+            throw Error("WinHttpOpenRequest fail")
+
+        if (headers != "")
+            DllCall("winhttp\WinHttpAddRequestHeaders", "ptr", req, "wstr", headers, "uint", -1, "uint", 0x20000000)
+
+        if !DllCall("winhttp\WinHttpSendRequest", "ptr", req, "wstr", "", "uint", 0, "ptr", 0, "uint", 0, "uint", 0, "ptr", 0, "int")
+            throw Error("WinHttpSendRequest fail")
+
+        if !DllCall("winhttp\WinHttpReceiveResponse", "ptr", req, "ptr", 0, "int")
+            throw Error("WinHttpReceiveResponse fail")
+
+        status := 0
+        size := 4
+        ; 19 = STATUS_CODE | 0x20000000 (FLAG_NUMBER) => statuskoden las som uint
+        DllCall("winhttp\WinHttpQueryHeaders", "ptr", req, "uint", 0x20000013, "uint", 0, "uint*", &status, "uint*", &size, "ptr", 0)
+        if (status != 200)
+            throw Error("HTTP " status)
+
+        data := ""
+        loop {
+            avail := 0
+            DllCall("winhttp\WinHttpQueryDataAvailable", "ptr", req, "uint*", &avail, "int")
+            if (avail <= 0)
+                break
+            buf := Buffer(avail)
+            read := 0
+            DllCall("winhttp\WinHttpReadData", "ptr", req, "ptr", buf, "uint", avail, "uint*", &read, "int")
+            data .= StrGet(buf, read, "UTF-8")
+        }
+
+        ; skriv utan BOM (vanlig FileAppend ger BOM pa vissa system)
+        f := FileOpen(filepath, "w", "UTF-8-RAW")
+        f.Write(data)
+        f.Close()
+    } finally {
+        if IsSet(req) {
+            DllCall("winhttp\WinHttpCloseHandle", "ptr", req)
+        }
+        if IsSet(conn) {
+            DllCall("winhttp\WinHttpCloseHandle", "ptr", conn)
+        }
+        DllCall("winhttp\WinHttpCloseHandle", "ptr", wh)
+    }
+}
+
+;true om "a" ar en nyare release-version an "b" (punktsvis, beta => a = pre-release)
+IsVersionNewer(a, b) {
+    pa := ParseVerParts(a)
+    pb := ParseVerParts(b)
+
+    for i, part in pa {
+        other := (i <= pb.Length) ? pb[i] : 0
+        if (part.Cmp < other.Cmp)
+            return false
+        if (part.Cmp > other.Cmp)
+            return true
+    }
+
+    ; lika siffror: pre-release (beta/rc) raknar som aldre an riktig release
+    if (pa.Length >= 1 && pb.Length >= 1) {
+        aPre := pa[pa.Length].Pre
+        bPre := pb[pb.Length].Pre
+        if (aPre != "" && bPre = "")
+            return false
+        if (aPre = "" && bPre != "")
+            return true
+        if (aPre != "" && bPre != "")
+            return (StrCompare(aPre, bPre, false) > 0)
+    }
+
+    return false
+}
+
+; "1.2.0" / "1.2.0-beta2" => [{Cmp:1,Pre:""},{Cmp:2,Pre:""},{Cmp:0,Pre:"beta2"}]
+ParseVerParts(v) {
+    parts := []
+    pre := ""
+
+    if RegExMatch(v, "^(.+?)[-+]([A-Za-z][A-Za-z0-9.]*)$", &m) {
+        v := m[1]
+        pre := m[2]
+    }
+
+    for _, seg in StrSplit(v, ".") {
+        seg := Trim(seg)
+        n := 0
+        if RegExMatch(seg, "^(\d+)", &num)
+            n := num[1] + 0
+        parts.Push({Cmp: n, Pre: pre})
+    }
+
+    if (parts.Length = 0)
+        parts.Push({Cmp: 0, Pre: pre})
+
+    return parts
+}
+
+UpdateBannerClicked(btn, info) {
+    Run('https://github.com/' UpdateCheckRepo '/releases/latest')
+}
+
+UpdateBannerDismiss(guiObj, ctrl, rightClickPos) {
+    global gUpdateDismissed
+    gUpdateDismissed := true
+    ShowUpdateBanner()
+}
+
+ShowUpdateBanner() {
+    global gUpdateBannerBtn, gUpdateDismissed, gUpdateLatestVer, gMainBase
+
+    if !IsObject(gUpdateBannerBtn)
+        return
+
+    show := (gUpdateLatestVer != "" && !gUpdateDismissed)
+    try gUpdateBannerBtn.Visible := show
+    try gUpdateBannerBtn.Text := "Uppdatering " gUpdateLatestVer
+
+    if show && IsObject(gMainBase) && gMainBase.Has("Main")
+        try gMainBase.Main.Invalidate()
+}
+
+; Visar banderollen direkt om en tidigare koll redan hittat en ny version
+; (bygger man om guiet, t.ex. efter tabbbyte).
+ShowUpdateBannerIfKnown() {
+    global gUpdateLatestVer
+    if (gUpdateLatestVer != "")
+        ShowUpdateBanner()
 }

@@ -64,6 +64,8 @@ Vid första körningen skapas mappen `Snippets\` bredvid skriptet med flikfilern
 | Knapprad | `Klistra in` / `Skriv` / `ASCII` / `Råtext` (primär åtgärd heter olika per källa), `Använd urklipp`, `Behåll öppet`, skrivfördröjning, `Klick före inklistring`, `Login`, `?`. |
 | Statusrad (nederst) | Visar aktiv källa och vad primärknappen gör. Nere till höger: rdpclip-status med start/stopp/omstart-knappar. |
 
+**Uppdateringskollen:** scriptet kollar GitHub efter nyare releaser (vid start och sedan var 6:e timme). Finns en nyare version än den som är inbyggd i scriptet visas en gul knapp **"Uppdatering tillgänglig"** uppe till höger. Klick öppnar releases-sidan; högerklick döljer knappen till nästa start. Kollen går tyst — visas inget finns det ingen ny version (eller ingen kontakt).
+
 **Beteende du märker direkt:**
 
 - **Sökfiltrering är live** — varje tecken kör `PerformLiveSearch()` och matchar mot titel, text och (i historiken) filändelser.
