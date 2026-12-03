@@ -159,7 +159,7 @@ global gEd := 0
 
 ; Uppdateringskoll mot GitHub-releaser. AppVersion maste matcha
 ; release-taggens versionnummer (utan "v") - hoj den vid varje release.
-global AppVersion := "1.2.0-beta1"
+global AppVersion := "1.2.0-beta2"
 global UpdateCheckRepo := "mmelin6477/ahk-snippetverktyg"
 global gUpdateBannerBtn := 0
 global gUpdateDismissed := false
@@ -4361,7 +4361,7 @@ BuildMainGui(selectedTab, prebuild := false) {
     updW := 196
     gUpdateBannerBtn := AddDarkButton(guiSnip, "x" (winW - M - updW) " y" tabsY " w" updW " h" tabH
         , "Uppdatering tillgänglig", theme, UpdateBannerClicked, "warn", Chr(0xE7BA))
-    gUpdateBannerBtn.OnEvent("ContextMenu", UpdateBannerDismiss)  ; högerklick döljer för sessionen
+    try gUpdateBannerBtn.OnEvent("ContextMenu", UpdateBannerDismiss)  ; högerklick döljer för sessionen
     gUpdateBannerBtn.Visible := false
     ShowUpdateBannerIfKnown()
 
@@ -10637,11 +10637,11 @@ ParseVerParts(v) {
     return parts
 }
 
-UpdateBannerClicked(btn, info) {
+UpdateBannerClicked(*) {
     Run('https://github.com/' UpdateCheckRepo '/releases/latest')
 }
 
-UpdateBannerDismiss(guiObj, ctrl, rightClickPos) {
+UpdateBannerDismiss(*) {
     global gUpdateDismissed
     gUpdateDismissed := true
     ShowUpdateBanner()
