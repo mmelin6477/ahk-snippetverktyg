@@ -5,11 +5,12 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
 ### Ändrat
 
-- Bannern "Uppdatering tillgänglig" har en egen kryssknapp (⨯) som döljer den till nästa dag; högerklicksdöljet är borttaget.
-
-- Högerklick på "Uppdatering tillgänglig" döljer nu bannern till nästa dag (tidigare bara för sessionen); dold-status sparas i `Snippets\update_dismissed.txt`.
+- Bannern "Uppdatering tillgänglig" har en egen kryssknapp (⨯) bredvid sig som döljer den till nästa dag; högerklicksdöljet är borttaget. Krysset har samma gula färg som bannern.
+- Högerklick på "Uppdatering tillgänglig" döljer nu bannern till nästa dag (tidigare bara för sessionen); dold-status sparas i `Snippets\update_dismissed.txt` (datum + version).
 
 ### Borttaget
 
@@ -19,24 +20,11 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 
 - Fix: uppdateringskollen kördes aldrig via timern på vissa system (timer-callbacken registreras nu som closure).
 - Fix: krasch i bannerns ritning (`gMainBase.Has("Main")` på ett objekt utan Has-metod) fångades och stoppade diagnosloggning.
-
-### Ändrat
-
-- Diagnostik för uppdateringskollen visas nu som avisering (TrayTip) vid fel i stället för loggfil.
+- Fix: krasch vid start ("Gui.Button has no method named Font") när kryssknappens typsnitt sattes.
 
 ### Lagt till
 
-- Diagnostik: uppdateringskollen skriver en logg till `Snippets\update_check.log` (tid, senaste release, om knappen visades) för felsökning.
-
-## [1.2.0] - 2026-12-03
-
-### Åtgärdat
-
-- Fix: "Invalid callback function" vid start för vissa installationer — uppdateringsknappens klick-/högerklicksfunktioner är nu variadiska och OnEvent-registreringen är try-skyddad.
-
-### Lagt till
-
-- Uppdateringskoll: knapp "Uppdatering tillgänglig" uppe till höger visar gult när en nyare release finns på GitHub (koll vid start och sedan var 6:e timme). Klick öppnar releases-sidan, högerklick döljer för sessionen. Vid privat repo kan en token läggas i `Snippets\update_token.txt`.
+- Uppdateringskoll: knapp "Uppdatering tillgänglig" uppe till höger visar gult när en nyare release finns på GitHub (koll vid start och sedan var 6:e timme). Klick öppnar releases-sidan. Vid privat repo kan en token läggas i `Snippets\update_token.txt`.
 
 ## [1.1.0] - 2026-12-02
 
