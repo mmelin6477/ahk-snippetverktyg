@@ -5,6 +5,12 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och ve
 
 ## [Unreleased]
 
+## [1.2.1-beta1] - 2026-12-15
+
+### Åtgärdat
+
+- Fix: mellanrum dök upp mellan flikarna när huvudfönstret ändrade storlek. Flikknapparna klassades tidigare som "högerkantsknappar" och flöt isär vid resize (kolumnerna till vänster stod kvar medan flikarna från och med "Icinga" följde fönstrets högerkant). Flikarna håller nu alltid ihop som en rad oavsett fönstrets storlek.
+
 ## [1.2.0] - 2026-12-04
 
 ### Ändrat

@@ -159,7 +159,7 @@ global gEd := 0
 
 ; Uppdateringskoll mot GitHub-releaser. AppVersion maste matcha
 ; release-taggens versionnummer (utan "v") - hoj den vid varje release.
-global AppVersion := "1.2.0"
+global AppVersion := "1.2.1-beta1"
 global UpdateCheckRepo := "mmelin6477/ahk-snippetverktyg"
 global gUpdateBannerBtn := 0
 global gUpdateDismissBtn := 0
@@ -3800,6 +3800,25 @@ FindTabIndexByHwnd(hwnd) {
     }
 
     return 0
+}
+
+; Sant om kontrollen ar en av flikknapparna i huvudfonsraden.
+; Anvands for att saga till layouten att flikarna aldrig ska flyta med hogerkanten,
+; utan halla ihop raden nar fonstret andrar storlek.
+IsMainTabButton(hwnd) {
+    global gTabButtons
+
+    if !IsSet(gTabButtons)
+        return false
+
+    for _, entry in gTabButtons {
+        try {
+            if (entry.Btn.Hwnd = hwnd)
+                return true
+        }
+    }
+
+    return false
 }
 
 ShowTabContextMenu(tabIdx) {
@@ -9847,6 +9866,7 @@ GetSavedMainSize() {
 ; Allt räknas i riktiga pixlar (ControlGetPos/SetWindowPos) så att det stämmer i alla DPI-lägen.
 InitMainAnchors(L) {
     global guiSnip, gMainAnchors, gMainBase, gPreviewPic, gPreviewEdit, gQueueLv, gHistChipHwnds, gUpdateDismissBtn
+    global gTabButtons
 
     gMainAnchors := []
     gMainBase := 0
@@ -9880,8 +9900,12 @@ InitMainAnchors(L) {
         ah := 0
 
         if (gy < L.HeadY - 2) {
-            ; översta raderna: bara knapparna längst till höger (och uppdateringsknappen) följer högerkanten
-            if (gx >= L.RightTopX - 2)
+            ; översta raderna: bara knapparna längst till höger (och uppdateringsknappen) följer högerkanten.
+            ; Flikknapparna ligger också här men ska alltid hålla ihop raden - de flyter aldrig med högerkanten,
+            ; annars hoppar de isär när fönstret ändrar storlek.
+            if (IsMainTabButton(hwnd))
+                ax := 0
+            else if (gx >= L.RightTopX - 2)
                 ax := 1
         } else if (gy >= L.BarTop - 2) {
             ; inställningsrad + statusrad följer nederkanten
